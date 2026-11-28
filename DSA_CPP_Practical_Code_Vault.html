@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1020">
+<title>DSA C++ Practical Code Vault</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0b1020;
+  --panel: #111a2b;
+  --panel-2: #0e1727;
+  --panel-3: #172338;
+  --line: #26354c;
+  --line-soft: rgba(148,163,184,.14);
+  --text: #edf3fb;
+  --muted: #96a6bd;
+  --muted-2: #71839d;
+  --accent: #4dd8b5;
+  --accent-deep: #133d3a;
+  --accent-glow: rgba(77,216,181,.12);
+  --code: #dce7f5;
+  --danger: #fb7185;
+  --shadow: 0 18px 55px rgba(0,0,0,.24);
+}
+* { box-sizing: border-box; }
+html { min-height: 100%; background: var(--bg); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(900px 480px at 10% -12%, rgba(28,108,103,.19), transparent 62%),
+    radial-gradient(800px 500px at 100% 0%, rgba(54,77,125,.15), transparent 60%),
+    var(--bg);
+  color: var(--text);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+button, input { font: inherit; }
+button { cursor: pointer; }
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom: 1px solid var(--line);
+  background: rgba(10,16,30,.92);
+  backdrop-filter: blur(16px);
+}
+.top-inner {
+  width: min(1500px, 100%);
+  margin: 0 auto;
+  padding: 13px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+}
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.mark {
+  width: 43px; height: 43px; flex: 0 0 43px;
+  display: grid; place-items: center;
+  border-radius: 13px;
+  border: 1px solid rgba(77,216,181,.35);
+  background: linear-gradient(145deg, rgba(77,216,181,.18), rgba(77,216,181,.04));
+  color: var(--accent);
+  font: 800 15px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: -1px;
+}
+.brand-title { font-size: 16px; font-weight: 750; letter-spacing: -.35px; }
+.brand-sub { margin-top: 4px; color: var(--muted); font-size: 10px; font-weight: 650; letter-spacing: 1.2px; text-transform: uppercase; }
+.header-stats { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
+.stat {
+  border: 1px solid var(--line);
+  background: rgba(17,26,43,.8);
+  color: #b9c7d9;
+  padding: 7px 10px;
+  border-radius: 9px;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .65px;
+  white-space: nowrap;
+}
+.stat strong { color: var(--accent); }
+.layout {
+  width: min(1500px, 100%);
+  margin: 0 auto;
+  padding: 18px;
+  display: grid;
+  grid-template-columns: 330px minmax(0,1fr);
+  gap: 16px;
+  min-height: calc(100vh - 70px);
+}
+.sidebar, .viewer {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: linear-gradient(180deg, rgba(17,26,43,.97), rgba(13,21,36,.98));
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 105px);
+  min-height: 540px;
+  position: sticky;
+  top: 88px;
+}
+.side-head { padding: 15px; border-bottom: 1px solid var(--line); }
+.side-label {
+  color: #c7d3e2;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.search-wrap { position: relative; }
+.search-icon {
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  color: var(--muted-2); font-size: 15px; pointer-events: none;
+}
+#searchInput {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 11px 35px 11px 36px;
+  background: #0a1221;
+  color: var(--text);
+  font-size: 12px;
+  outline: none;
+  transition: border .15s, box-shadow .15s;
+}
+#searchInput:focus { border-color: rgba(77,216,181,.75); box-shadow: 0 0 0 3px var(--accent-glow); }
+#searchInput::placeholder { color: #65758d; }
+.clear-search {
+  display: none;
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  border: 0; background: transparent; color: var(--muted); padding: 4px 6px;
+  font-size: 16px;
+}
+.clear-search.visible { display: block; }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.filter {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 8px;
+  background: #111c2e;
+  color: #9eacc0;
+  font-size: 10px;
+  font-weight: 700;
+  transition: .15s;
+}
+.filter:hover { border-color: #48617a; color: var(--text); }
+.filter.active {
+  border-color: rgba(77,216,181,.48);
+  background: var(--accent-deep);
+  color: var(--accent);
+}
+.list-summary {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 11px 15px 8px;
+  color: var(--muted-2); font-size: 10px; font-weight: 750;
+  letter-spacing: .65px; text-transform: uppercase;
+}
+#questionList { overflow-y: auto; padding: 0 8px 10px; }
+.question {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  padding: 11px 9px;
+  margin: 2px 0;
+  color: inherit;
+  text-align: left;
+  transition: background .15s, border .15s;
+}
+.question:hover { background: rgba(148,163,184,.055); }
+.question.active {
+  border-color: rgba(77,216,181,.28);
+  background: linear-gradient(90deg, rgba(77,216,181,.12), rgba(77,216,181,.035));
+}
+.q-number {
+  width: 32px; height: 29px; flex: 0 0 32px;
+  display: grid; place-items: center;
+  border-radius: 8px;
+  border: 1px solid #314159;
+  background: #172338;
+  color: #9fb0c6;
+  font: 750 10px ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.question.active .q-number {
+  border-color: rgba(77,216,181,.4);
+  background: rgba(77,216,181,.13);
+  color: var(--accent);
+}
+.q-copy { min-width: 0; }
+.q-title { color: #dbe5f2; font-size: 11px; line-height: 1.45; font-weight: 680; }
+.question.active .q-title { color: #f4fbff; }
+.q-category { color: var(--muted-2); font-size: 9px; margin-top: 4px; letter-spacing: .3px; }
+.no-results { padding: 24px 14px; color: var(--muted); font-size: 12px; text-align: center; }
+.viewer { display: flex; flex-direction: column; min-height: calc(100vh - 105px); }
+.viewer-head {
+  padding: 17px 19px 14px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(18,29,47,.55);
+}
+.title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.title-stack { min-width: 0; }
+.meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 9px; }
+.pill {
+  display: inline-flex; align-items: center;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: #aebdd0;
+  background: #172338;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .55px;
+  text-transform: uppercase;
+}
+.pill.id { color: var(--accent); border-color: rgba(77,216,181,.35); background: rgba(77,216,181,.08); font-family: ui-monospace, monospace; }
+#detailTitle {
+  margin: 0;
+  color: #f3f7fc;
+  font-size: clamp(17px,2vw,22px);
+  line-height: 1.3;
+  letter-spacing: -.5px;
+  font-weight: 760;
+}
+#detailFile { margin-top: 7px; color: var(--muted); font: 10px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; flex: 0 0 auto; }
+.action {
+  display: inline-flex; justify-content: center; align-items: center; gap: 7px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 9px 11px;
+  background: #172338;
+  color: #d4deeb;
+  font-size: 10px;
+  font-weight: 750;
+  transition: .15s;
+  white-space: nowrap;
+}
+.action:hover { border-color: #52647d; background: #1c2a40; }
+.action.primary {
+  color: #051b18;
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.action.primary:hover { background: #71e6c7; }
+.action:disabled { opacity: .35; cursor: not-allowed; }
+.nav-actions { display: flex; gap: 6px; margin-top: 13px; }
+.nav-btn {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 9px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+}
+.nav-btn:hover:not(:disabled) { color: var(--text); border-color: #50647e; }
+.nav-btn:disabled { opacity: .28; cursor: not-allowed; }
+.code-toolbar {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 10px 17px;
+  background: #0d1626;
+  border-bottom: 1px solid #1d2a3e;
+}
+.code-label { display: flex; align-items: center; gap: 8px; color: #9aabc1; font-size: 10px; font-weight: 750; letter-spacing: .8px; text-transform: uppercase; }
+.code-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px rgba(77,216,181,.45); }
+.code-hint { color: #6e819b; font: 9px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.code-area {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background:
+    linear-gradient(90deg, rgba(255,255,255,.018) 0, rgba(255,255,255,.018) 48px, transparent 48px),
+    #0a1220;
+}
+pre {
+  margin: 0;
+  min-height: 100%;
+  padding: 19px 22px 28px 66px;
+  color: var(--code);
+  font: 12px/1.68 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  tab-size: 4;
+  white-space: pre;
+  overflow: visible;
+  counter-reset: line;
+}
+pre code { font: inherit; }
+.footer {
+  padding: 10px 17px;
+  border-top: 1px solid var(--line);
+  color: #71839b;
+  background: #0d1626;
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  font-size: 9px; font-weight: 700; letter-spacing: .45px;
+}
+#toast {
+  position: fixed; right: 20px; bottom: 20px; z-index: 50;
+  background: #123c36; color: #b9ffec;
+  border: 1px solid rgba(77,216,181,.4);
+  border-radius: 10px; padding: 11px 15px;
+  box-shadow: 0 12px 32px rgba(0,0,0,.35);
+  font-size: 11px; font-weight: 750;
+  opacity: 0; transform: translateY(8px); pointer-events: none;
+  transition: .2s;
+}
+#toast.show { opacity: 1; transform: translateY(0); }
+@media (max-width: 940px) {
+  .layout { grid-template-columns: 275px minmax(0,1fr); padding: 12px; gap: 12px; }
+  .sidebar { top: 80px; height: calc(100vh - 92px); }
+  .viewer { min-height: calc(100vh - 92px); }
+  .title-row { flex-direction: column; }
+  .actions { justify-content: flex-start; }
+}
+@media (max-width: 680px) {
+  .top-inner { padding: 11px 13px; align-items: flex-start; }
+  .header-stats { display: none; }
+  .brand-title { font-size: 14px; }
+  .brand-sub { font-size: 9px; letter-spacing: .75px; }
+  .layout { display: flex; flex-direction: column; padding: 10px; }
+  .sidebar { position: static; height: auto; min-height: 0; max-height: 43vh; }
+  #questionList { max-height: 230px; }
+  .viewer { min-height: 64vh; }
+  .viewer-head { padding: 14px; }
+  .actions { width: 100%; }
+  .action { flex: 1; padding: 9px 7px; }
+  pre { padding: 15px 15px 24px 47px; font-size: 11px; }
+  .code-toolbar { padding: 9px 13px; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="top-inner">
+    <div class="brand">
+      <div class="mark">C++</div>
+      <div>
+        <div class="brand-title">DSA Practical Code Vault</div>
+        <div class="brand-sub">Complete C++ Lab Programs · Quick Access</div>
+      </div>
+    </div>
+    <div class="header-stats">
+      <div class="stat"><strong>13</strong> PRACTICALS</div>
+      <div class="stat">OFFLINE READY</div>
+      <div class="stat">COPY / DOWNLOAD</div>
+    </div>
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="sidebar">
+    <div class="side-head">
+      <div class="side-label">Find a practical</div>
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input id="searchInput" type="search" autocomplete="off" placeholder="Search title, topic, algorithm..." aria-label="Search practicals">
+        <button id="clearSearch" class="clear-search" aria-label="Clear search">×</button>
+      </div>
+      <div class="filters" id="filters"></div>
+    </div>
+    <div class="list-summary">
+      <span>Program list</span>
+      <span id="resultCount">13 / 13</span>
+    </div>
+    <nav id="questionList" aria-label="C++ practical programs"></nav>
+  </aside>
+
+  <section class="viewer">
+    <div class="viewer-head">
+      <div class="title-row">
+        <div class="title-stack">
+          <div class="meta-row">
+            <span class="pill id" id="detailId">P01</span>
+            <span class="pill" id="detailCategory">Arrays</span>
+            <span class="pill">C++11</span>
+          </div>
+          <h1 id="detailTitle">Customer Management System using Array</h1>
+          <div id="detailFile">customer_management.cpp</div>
+        </div>
+        <div class="actions">
+          <button class="action primary" id="copyButton" type="button">▣ Copy Code</button>
+          <button class="action" id="downloadButton" type="button">↓ Download .cpp</button>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <button class="nav-btn" id="previousButton" type="button">← Previous</button>
+        <button class="nav-btn" id="nextButton" type="button">Next →</button>
+      </div>
+    </div>
+
+    <div class="code-toolbar">
+      <div class="code-label"><span class="code-dot"></span>Source code</div>
+      <div class="code-hint">SELECT · COPY · COMPILE</div>
+    </div>
+    <div class="code-area" id="codeArea">
+      <pre><code id="codeDisplay"></code></pre>
+    </div>
+    <div class="footer">
+      <span>IOSTREAM + STRING ONLY · NO STL CONTAINERS</span>
+      <span>CLASS · OUTSIDE FUNCTION DEFINITIONS · SWITCH MENU</span>
+    </div>
+  </section>
+</main>
+
+<div id="toast" role="status" aria-live="polite">Copied to clipboard</div>
+
+<script>
+const PRACTICALS = [{"id": "P01", "title": "Customer Management System using Array", "category": "Arrays", "file": "customer_management.cpp", "tags": "array insert display update delete customer record", "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\nclass Customer\n{\n    int id[100], age[100], n;\n    string name[100];\n\npublic:\n    Customer();\n    void insert();\n    void display();\n    void update();\n    void deleteCustomer();\n};\n\nCustomer::Customer()\n{\n    n = 0; // Number of customer records currently stored.\n}\n\nvoid Customer::insert()\n{\n    if (n == 100)\n    {\n        cout << \"Array is full\\n\";\n        return;\n    }\n\n    cout << \"Enter ID, name and age: \";\n    cin >> id[n] >> name[n] >> age[n];\n    n++;\n\n    cout << \"Customer inserted\\n\";\n}\n\nvoid Customer::display()\n{\n    if (n == 0)\n    {\n        cout << \"No records available\\n\";\n        return;\n    }\n\n    cout << \"ID\\tName\\tAge\\n\";\n    for (int i = 0; i < n; i++)\n        cout << id[i] << \"\\t\" << name[i] << \"\\t\" << age[i] << endl;\n}\n\nvoid Customer::update()\n{\n    int key;\n    cout << \"Enter customer ID to update: \";\n    cin >> key;\n\n    for (int i = 0; i < n; i++)\n    {\n        if (id[i] == key)\n        {\n            cout << \"Enter new name and age: \";\n            cin >> name[i] >> age[i];\n            cout << \"Customer updated\\n\";\n            return;\n        }\n    }\n\n    cout << \"Customer not found\\n\";\n}\n\nvoid Customer::deleteCustomer()\n{\n    int key;\n    cout << \"Enter customer ID to delete: \";\n    cin >> key;\n\n    for (int i = 0; i < n; i++)\n    {\n        if (id[i] == key)\n        {\n            // Shift all records after the deleted record one position left.\n            for (int j = i; j < n - 1; j++)\n            {\n                id[j] = id[j + 1];\n                name[j] = name[j + 1];\n                age[j] = age[j + 1];\n            }\n\n            n--;\n            cout << \"Customer deleted\\n\";\n            return;\n        }\n    }\n\n    cout << \"Customer not found\\n\";\n}\n\nint main()\n{\n    Customer c;\n    int ch;\n\n    do\n    {\n        cout << \"\\n1.Insert  2.Display  3.Update  4.Delete  5.Exit\\n\";\n        cout << \"Enter choice: \";\n        cin >> ch;\n\n        switch (ch)\n        {\n        case 1: c.insert(); break;\n        case 2: c.display(); break;\n        case 3: c.update(); break;\n        case 4: c.deleteCustomer(); break;\n        case 5: break;\n        default: cout << \"Invalid choice\\n\";\n        }\n    } while (ch != 5);\n\n    return 0;\n}"}, {"id": "P02", "title": "Sparse Matrix – Transpose, Fast Transpose, Addition and Multiplication", "category": "Matrices", "file": "sparse_matrix.cpp", "tags": "2d array sparse matrix triplet transpose fast transpose addition multiplication", "code": "#include <iostream>\nusing namespace std;\n\nclass Sparse\n{\n    int a[10][10], b[10][10], c[10][10];\n    int r1, c1, r2, c2;\n    bool ready;\n\npublic:\n    Sparse();\n    void inputMatrices();\n    void displayMatrix(int x[10][10], int r, int c);\n    void transpose();\n    void fastTranspose();\n    void add();\n    void multiply();\n};\n\nSparse::Sparse()\n{\n    r1 = c1 = r2 = c2 = 0;\n    ready = false;\n}\n\nvoid Sparse::inputMatrices()\n{\n    cout << \"Enter rows and columns of matrix A (maximum 10): \";\n    cin >> r1 >> c1;\n\n    if (r1 < 1 || r1 > 10 || c1 < 1 || c1 > 10)\n    {\n        cout << \"Invalid matrix size\\n\";\n        ready = false;\n        return;\n    }\n\n    cout << \"Enter matrix A:\\n\";\n    for (int i = 0; i < r1; i++)\n        for (int j = 0; j < c1; j++)\n            cin >> a[i][j];\n\n    cout << \"Enter rows and columns of matrix B (maximum 10): \";\n    cin >> r2 >> c2;\n\n    if (r2 < 1 || r2 > 10 || c2 < 1 || c2 > 10)\n    {\n        cout << \"Invalid matrix size\\n\";\n        ready = false;\n        return;\n    }\n\n    cout << \"Enter matrix B:\\n\";\n    for (int i = 0; i < r2; i++)\n        for (int j = 0; j < c2; j++)\n            cin >> b[i][j];\n\n    ready = true;\n    cout << \"Matrices stored\\n\";\n}\n\nvoid Sparse::displayMatrix(int x[10][10], int r, int c)\n{\n    for (int i = 0; i < r; i++)\n    {\n        for (int j = 0; j < c; j++)\n            cout << x[i][j] << \"\\t\";\n        cout << endl;\n    }\n}\n\nvoid Sparse::transpose()\n{\n    if (!ready)\n    {\n        cout << \"Enter matrices first\\n\";\n        return;\n    }\n\n    for (int i = 0; i < r1; i++)\n        for (int j = 0; j < c1; j++)\n            c[j][i] = a[i][j];\n\n    cout << \"Transpose of A:\\n\";\n    displayMatrix(c, c1, r1);\n}\n\nvoid Sparse::fastTranspose()\n{\n    if (!ready)\n    {\n        cout << \"Enter matrices first\\n\";\n        return;\n    }\n\n    // Store only non-zero elements as (row, column, value).\n    int triplet[101][3], trans[101][3];\n    int count[10] = {0}, position[10] = {0};\n    int terms = 0;\n\n    for (int i = 0; i < r1; i++)\n        for (int j = 0; j < c1; j++)\n            if (a[i][j] != 0)\n            {\n                triplet[terms][0] = i;\n                triplet[terms][1] = j;\n                triplet[terms][2] = a[i][j];\n                count[j]++;\n                terms++;\n            }\n\n    // Find the starting position of every column in the transposed list.\n    for (int j = 1; j < c1; j++)\n        position[j] = position[j - 1] + count[j - 1];\n\n    // Place each non-zero element directly into its transposed position.\n    for (int i = 0; i < terms; i++)\n    {\n        int col = triplet[i][1];\n        int p = position[col]++;\n\n        trans[p][0] = triplet[i][1];\n        trans[p][1] = triplet[i][0];\n        trans[p][2] = triplet[i][2];\n    }\n\n    cout << \"Fast transpose triplets (row column value):\\n\";\n    cout << c1 << \" \" << r1 << \" \" << terms << endl;\n\n    for (int i = 0; i < terms; i++)\n        cout << trans[i][0] << \" \"\n             << trans[i][1] << \" \"\n             << trans[i][2] << endl;\n}\n\nvoid Sparse::add()\n{\n    if (!ready)\n    {\n        cout << \"Enter matrices first\\n\";\n        return;\n    }\n\n    if (r1 != r2 || c1 != c2)\n    {\n        cout << \"Addition not possible: dimensions must be equal\\n\";\n        return;\n    }\n\n    for (int i = 0; i < r1; i++)\n        for (int j = 0; j < c1; j++)\n            c[i][j] = a[i][j] + b[i][j];\n\n    cout << \"A + B:\\n\";\n    displayMatrix(c, r1, c1);\n}\n\nvoid Sparse::multiply()\n{\n    if (!ready)\n    {\n        cout << \"Enter matrices first\\n\";\n        return;\n    }\n\n    if (c1 != r2)\n    {\n        cout << \"Multiplication not possible: columns of A must equal rows of B\\n\";\n        return;\n    }\n\n    for (int i = 0; i < r1; i++)\n        for (int j = 0; j < c2; j++)\n        {\n            c[i][j] = 0;\n\n            for (int k = 0; k < c1; k++)\n                c[i][j] += a[i][k] * b[k][j];\n        }\n\n    cout << \"A * B:\\n\";\n    displayMatrix(c, r1, c2);\n}\n\nint main()\n{\n    Sparse s;\n    int ch;\n\n    do\n    {\n        cout << \"\\n1.Input Matrices  2.Transpose  3.Fast Transpose\";\n        cout << \"\\n4.Addition  5.Multiplication  6.Exit\\n\";\n        cout << \"Enter choice: \";\n        cin >> ch;\n\n        switch (ch)\n        {\n        case 1: s.inputMatrices(); break;\n        case 2: s.transpose(); break;\n        case 3: s.fastTranspose(); break;\n        case 4: s.add(); break;\n        case 5: s.multiply(); break;\n        case 6: break;\n        default: cout << \"Invalid choice\\n\";\n        }\n    } while (ch != 6);\n\n    return 0;\n}"}, {"id": "P03", "title": "Placement Information System using Singly Linked List", "category": "Linked Lists", "file": "placement_singly_linked_list.cpp", "tags": "singly linked list insertion update search sorting listing deletion placement", "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\nclass Placement\n{\n    struct Node\n    {\n        int id;\n        string name;\n        float package;\n        Node *next;\n    };\n\n    Node *head;\n\npublic:\n    Placement();\n    ~Placement();\n    void insert();\n    void display();\n    void update();\n    void search();\n    void sort();\n    void deleteRecord();\n};\n\nPlacement::Placement()\n{\n    head = NULL;\n}\n\nPlacement::~Placement()\n{\n    // Release every node when the object is destroyed.\n    while (head != NULL)\n    {\n        Node *t = head;\n        head = head->next;\n        delete t;\n    }\n}\n\nvoid Placement::insert()\n{\n    Node *p = new Node;\n\n    cout << \"Enter ID, name and package: \";\n    cin >> p->id >> p->name >> p->package;\n    p->next = NULL;\n\n    if (head == NULL)\n        head = p;\n    else\n    {\n        Node *t = head;\n\n        while (t->next != NULL)\n            t = t->next;\n\n        t->next = p;\n    }\n\n    cout << \"Record inserted\\n\";\n}\n\nvoid Placement::display()\n{\n    if (head == NULL)\n    {\n        cout << \"List is empty\\n\";\n        return;\n    }\n\n    Node *t = head;\n\n    while (t != NULL)\n    {\n        cout << t->id << \"  \" << t->name\n             << \"  \" << t->package << endl;\n        t = t->next;\n    }\n}\n\nvoid Placement::update()\n{\n    int key;\n    cout << \"Enter ID to update: \";\n    cin >> key;\n\n    Node *t = head;\n\n    while (t != NULL)\n    {\n        if (t->id == key)\n        {\n            cout << \"Enter new name and package: \";\n            cin >> t->name >> t->package;\n            cout << \"Record updated\\n\";\n            return;\n        }\n\n        t = t->next;\n    }\n\n    cout << \"Record not found\\n\";\n}\n\nvoid Placement::search()\n{\n    int key;\n    cout << \"Enter ID to search: \";\n    cin >> key;\n\n    Node *t = head;\n\n    while (t != NULL)\n    {\n        if (t->id == key)\n        {\n            cout << t->id << \"  \" << t->name\n                 << \"  \" << t->package << endl;\n            return;\n        }\n\n        t = t->next;\n    }\n\n    cout << \"Record not found\\n\";\n}\n\nvoid Placement::sort()\n{\n    // Bubble sort the records in ascending package order.\n    for (Node *i = head; i != NULL; i = i->next)\n        for (Node *j = head; j != NULL && j->next != NULL; j = j->next)\n            if (j->package > j->next->package)\n            {\n                int id = j->id;\n                string name = j->name;\n                float pack = j->package;\n\n                j->id = j->next->id;\n                j->name = j->next->name;\n                j->package = j->next->package;\n\n                j->next->id = id;\n                j->next->name = name;\n                j->next->package = pack;\n            }\n\n    cout << \"Records sorted by package\\n\";\n}\n\nvoid Placement::deleteRecord()\n{\n    int key;\n    cout << \"Enter ID to delete: \";\n    cin >> key;\n\n    Node *current = head;\n    Node *previous = NULL;\n\n    while (current != NULL)\n    {\n        if (current->id == key)\n        {\n            if (previous == NULL)\n                head = current->next;\n            else\n                previous->next = current->next;\n\n            delete current;\n            cout << \"Record deleted\\n\";\n            return;\n        }\n\n        previous = current;\n        current = current->next;\n    }\n\n    cout << \"Record not found\\n\";\n}\n\nint main()\n{\n    Placement p;\n    int ch;\n\n    do\n    {\n        cout << \"\\n1.Insert  2.Display  3.Update  4.Search  5.Sort  6.Delete  7.Exit\\n\";\n        cout << \"Enter choice: \";\n        cin >> ch;\n\n        switch (ch)\n        {\n        case 1: p.insert(); break;\n        case 2: p.display(); break;\n        case 3: p.update(); break;\n        case 4: p.search(); break;\n        case 5: p.sort(); break;\n        case 6: p.deleteRecord(); break;\n        case 7: break;\n        default: cout << \"Invalid choice\\n\";\n        }\n    } while (ch != 7);\n\n    return 0;\n}"}, {"id": "P04", "title": "Sort and Merge Two Lists of Marks using Doubly Linked List", "category": "Linked Lists", "file": "doubly_list_sort_merge.cpp", "tags": "doubly linked list marks sort merge two sorted lists", "code": "#include <iostream>\nusing namespace std;\n\nclass MergeList\n{\n    struct Node\n    {\n        int marks;\n        Node *prev, *next;\n    };\n\n    Node *head1, *head2, *merged;\n\n    void append(Node *&head, int value);\n    void clear(Node *&head);\n    void sortList(Node *head);\n    void mergeLists();\n\npublic:\n    MergeList();\n    ~MergeList();\n    void run();\n    void display(Node *head);\n};\n\nMergeList::MergeList()\n{\n    head1 = head2 = merged = NULL;\n}\n\nMergeList::~MergeList()\n{\n    clear(head1);\n    clear(head2);\n    clear(merged);\n}\n\nvoid MergeList::clear(Node *&head)\n{\n    while (head != NULL)\n    {\n        Node *t = head;\n        head = head->next;\n        delete t;\n    }\n}\n\nvoid MergeList::append(Node *&head, int value)\n{\n    Node *p = new Node;\n    p->marks = value;\n    p->prev = p->next = NULL;\n\n    if (head == NULL)\n        head = p;\n    else\n    {\n        Node *t = head;\n\n        while (t->next != NULL)\n            t = t->next;\n\n        t->next = p;\n        p->prev = t;\n    }\n}\n\nvoid MergeList::sortList(Node *head)\n{\n    // Sort values in ascending order using bubble sort.\n    for (Node *i = head; i != NULL; i = i->next)\n        for (Node *j = head; j != NULL && j->next != NULL; j = j->next)\n            if (j->marks > j->next->marks)\n            {\n                int temp = j->marks;\n                j->marks = j->next->marks;\n                j->next->marks = temp;\n            }\n}\n\nvoid MergeList::display(Node *head)\n{\n    while (head != NULL)\n    {\n        cout << head->marks << \" \";\n        head = head->next;\n    }\n    cout << endl;\n}\n\nvoid MergeList::mergeLists()\n{\n    Node *a = head1;\n    Node *b = head2;\n\n    // Take the smaller current value from the two sorted lists.\n    while (a != NULL && b != NULL)\n    {\n        if (a->marks <= b->marks)\n        {\n            append(merged, a->marks);\n            a = a->next;\n        }\n        else\n        {\n            append(merged, b->marks);\n            b = b->next;\n        }\n    }\n\n    // Copy any values remaining in the first list.\n    while (a != NULL)\n    {\n        append(merged, a->marks);\n        a = a->next;\n    }\n\n    // Copy any values remaining in the second list.\n    while (b != NULL)\n    {\n        append(merged, b->marks);\n        b = b->next;\n    }\n}\n\nvoid MergeList::run()\n{\n    clear(head1);\n    clear(head2);\n    clear(merged);\n\n    int n, x;\n\n    cout << \"Enter number of marks in list 1: \";\n    cin >> n;\n    cout << \"Enter marks of list 1:\\n\";\n    for (int i = 0; i < n; i++)\n    {\n        cin >> x;\n        append(head1, x);\n    }\n\n    cout << \"Enter number of marks in list 2: \";\n    cin >> n;\n    cout << \"Enter marks of list 2:\\n\";\n    for (int i = 0; i < n; i++)\n    {\n        cin >> x;\n        append(head2, x);\n    }\n\n    sortList(head1);\n    sortList(head2);\n\n    cout << \"Sorted list 1: \";\n    display(head1);\n\n    cout << \"Sorted list 2: \";\n    display(head2);\n\n    mergeLists();\n\n    cout << \"Merged sorted list: \";\n    display(merged);\n}\n\nint main()\n{\n    MergeList m;\n    int ch;\n\n    do\n    {\n        cout << \"\\n1.Input, Sort and Merge  2.Exit\\n\";\n        cout << \"Enter choice: \";\n        cin >> ch;\n\n        switch (ch)\n        {\n        case 1: m.run(); break;\n        case 2: break;\n        default: cout << \"Invalid choice\\n\";\n        }\n    } while (ch != 2);\n\n    return 0;\n}"}, {"id": "P05", "title": "Pizza Parlor using Circular Linked List", "category": "Queues", "file": "pizza_circular_linked_list.cpp", "tags": "circular linked list FIFO pizza order max orders serve display no cancellation", "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\nclass Pizza\n{\n    struct Node\n    {\n        int orderNo;\n        string item;\n        Node *next;\n    };\n\n    Node *rear;\n    int count, maxOrders;\n\npublic:\n    Pizza();\n    ~Pizza();\n    void setMaximum();\n    void placeOrder();\n    void serveOrder();\n    void displayOrders();\n};\n\nPizza::Pizza()\n{\n    rear = NULL;\n    count = 0;\n    maxOrders = 0;\n}\n\nPizza::~Pizza()\n{\n    // Release all remaining order nodes without serving or printing them.\n    while (rear != NULL)\n    {\n        Node *front = rear->next;\n\n        if (front == rear)\n            rear = NULL;\n        else\n            rear->next = front->next;\n\n        delete front;\n    }\n}\n\nvoid Pizza::setMaximum()\n{\n    cout << \"Enter maximum number of orders: \";\n    cin >> maxOrders;\n\n    if (maxOrders < 1)\n    {\n        maxOrders = 0;\n        cout << \"Maximum orders must be positive\\n\";\n    }\n}\n\nvoid Pizza::placeOrder()\n{\n    if (maxOrders == 0)\n    {\n        cout << \"Set maximum orders first\\n\";\n        return;\n    }\n\n    if (count >= maxOrders)\n    {\n        cout << \"Parlor is full\\n\";\n        return;\n    }\n\n    Node *p = new Node;\n\n    cout << \"Enter order number and pizza name: \";\n    cin >> p->orderNo >> p->item;\n\n    if (rear == NULL)\n    {\n        rear = p;\n        p->next = p; // First node points to itself.\n    }\n    else\n    {\n        p->next = rear->next; // New node points to the front node.\n        rear->next = p;\n        rear = p;             // New node becomes the rear.\n    }\n\n    count++;\n    cout << \"Order placed\\n\";\n}\n\nvoid Pizza::serveOrder()\n{\n    if (rear == NULL)\n    {\n        cout << \"No pending orders\\n\";\n        return;\n    }\n\n    Node *front = rear->next;\n\n    cout << \"Serving order \" << front->orderNo\n         << \" - \" << front->item << endl;\n\n    if (front == rear)\n        rear = NULL;          // Only one node was present.\n    else\n        rear->next = front->next;\n\n    delete front;\n    count--;\n}\n\nvoid Pizza::displayOrders()\n{\n    if (rear == NULL)\n    {\n        cout << \"No pending orders\\n\";\n        return;\n    }\n\n    Node *t = rear->next;\n\n    cout << \"Pending orders:\\n\";\n    do\n    {\n        cout << t->orderNo << \" - \" << t->item << endl;\n        t = t->next;\n    } while (t != rear->next);\n}\n\nint main()\n{\n    Pizza p;\n    int ch;\n\n    do\n    {\n        cout << \"\\n1.Set Maximum Orders  2.Place Order  3.Serve Order  4.Display  5.Exit\\n\";\n        cout << \"Enter choice: \";\n        cin >> ch;\n\n        switch (ch)\n        {\n        case 1: p.setMaximum(); break;\n        case 2: p.placeOrder(); break;\n        case 3: p.serveOrder(); break;\n        case 4: p.displayOrders(); break;\n        case 5: break;\n        default: cout << \"Invalid choice\\n\";\n        }\n    } while (ch != 5);\n\n    return 0;\n}"}, {"id": "P06", "title": "Prefix to Infix, Infix to Postfix and Postfix Evaluation", "category": "Expressions", "file": "expression_conversion.cpp", "tags": "stack prefix infix postfix conversion evaluation operator precedence", "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\nclass Expression\n{\n    char opStack[100];\n    int top;\n\n    bool isOperator(char c);\n    bool isOperand(char c);\n    int priority(char c);\n\npublic:\n    Expression();\n    void prefixToInfix(string s);\n    void infixToPostfix(string s);\n    void evaluatePostfix(string s);\n};\n\nExpression::Expression()\n{\n    top = -1;\n}\n\nbool Expression::isOperator(char c)\n{\n    return c == '+' || c == '-' || c == '*' ||\n           c == '/' || c == '%' || c == '^';\n}\n\nbool Expression::isOperand(char c)\n{\n    return (c >= 'A' && c <= 'Z') ||\n           (c >= 'a' && c <= 'z') ||\n           (c >= '0' && c <= '9');\n}\n\nint Expression::priority(char c)\n{\n    if (c == '^') return 3;\n    if (c == '*' || c == '/' || c == '%') return 2;\n    if (c == '+' || c == '-') return 1;\n    return 0;\n}\n\nvoid Expression::prefixToInfix(string s)\n{\n    string st[100];\n    int t = -1;\n\n    // Prefix is scanned from right to left.\n    for (int i = (int)s.length() - 1; i >= 0; i--)\n    {\n        char c = s[i];\n\n        if (c == ' ')\n            continue;\n\n        if (isOperand(c))\n            st[++t] = string(1, c);\n        else if (isOperator(c))\n        {\n            if (t < 1)\n            {\n                cout << \"Invalid prefix expression\\n\";\n                return;\n            }\n\n            string left = st[t--];\n            string right = st[t--];\n            st[++t] = \"(\" + left + c + right + \")\";\n        }\n        else\n        {\n            cout << \"Invalid character\\n\";\n            return;\n        }\n    }\n\n    if (t != 0)\n        cout << \"Invalid prefix expression\\n\";\n    else\n        cout << \"Infix: \" << st[t] << endl;\n}\n\nvoid Expression::infixToPostfix(string s)\n{\n    char st[100];\n    int t = -1;\n    string output = \"\";\n\n    for (int i = 0; i < (int)s.length(); i++)\n    {\n        char c = s[i];\n\n        if (c == ' ')\n            continue;\n\n        if (isOperand(c))\n            output += c;\n        else if (c == '(')\n            st[++t] = c;\n        else if (c == ')')\n        {\n            while (t >= 0 && st[t] != '(')\n                output += st[t--];\n\n            if (t < 0)\n            {\n                cout << \"Invalid brackets\\n\";\n                return;\n            }\n\n            t--; // Remove opening bracket.\n        }\n        else if (isOperator(c))\n        {\n            // '^' is right-associative; other operators are left-associative.\n            while (t >= 0 && st[t] != '(' &&\n                  (priority(st[t]) > priority(c) ||\n                  (priority(st[t]) == priority(c) && c != '^')))\n                output += st[t--];\n\n            st[++t] = c;\n        }\n        else\n        {\n            cout << \"Invalid character\\n\";\n            return;\n        }\n    }\n\n    while (t >= 0)\n    {\n        if (st[t] == '(')\n        {\n            cout << \"Invalid brackets\\n\";\n            return;\n        }\n\n        output += st[t--];\n    }\n\n    cout << \"Postfix: \" << output << endl;\n}\n\nvoid Expression::evaluatePostfix(string s)\n{\n    int values[100];\n    int t = -1;\n\n    // This version evaluates single-digit integer operands.\n    for (int i = 0; i < (int)s.length(); i++)\n    {\n        char c = s[i];\n\n        if (c == ' ')\n            continue;\n\n        if (c >= '0' && c <= '9')\n            values[++t] = c - '0';\n        else if (isOperator(c))\n        {\n            if (t < 1)\n            {\n                cout << \"Invalid postfix expression\\n\";\n                return;\n            }\n\n            int b = values[t--];\n            int a = values[t--];\n            int ans = 0;\n\n            if (c == '+') ans = a + b;\n            else if (c == '-') ans = a - b;\n            else if (c == '*') ans = a * b;\n            else if (c == '/')\n            {\n                if (b == 0)\n                {\n                    cout << \"Division by zero\\n\";\n                    return;\n                }\n                ans = a / b;\n            }\n            else if (c == '%')\n            {\n                if (b == 0)\n                {\n                    cout << \"Modulo by zero\\n\";\n                    return;\n                }\n                ans = a % b;\n            }\n            else if (c == '^')\n            {\n                ans = 1;\n                for (int j = 0; j < b; j++)\n                    ans *= a;\n            }\n\n            values[++t] = ans;\n        }\n        else\n        {\n            cout << \"Invalid character\\n\";\n            return;\n        }\n    }\n\n    if (t != 0)\n        cout << \"Invalid postfix expression\\n\";\n    else\n        cout << \"Result: \" << values[t] << endl;\n}\n\nint main()\n{\n    Expression e;\n    int ch;\n    string s;\n\n    do\n    {\n        cout << \"\\n1.Prefix to Infix  2.Infix to Postfix\";\n        cout << \"\\n3.Evaluate Postfix  4.Exit\\n\";\n        cout << \"Enter choice: \";\n        cin >> ch;\n\n        switch (ch)\n        {\n        case 1:\n            cout << \"Enter prefix expression: \";\n            cin >> s;\n            e.prefixToInfix(s);\n            break;\n\n        case 2:\n            cout << \"Enter infix expression: \";\n            cin >> s;\n            e.infixToPostfix(s);\n            break;\n\n        case 3:\n            cout << \"Enter postfix expression: \";\n            cin >> s;\n            e.evaluatePostfix(s);\n            break;\n\n        case 4: break;\n        default: cout << \"Invalid choice\\n\";\n        }\n    } while (ch != 4);\n\n    return 0;\n}"}, {"id": "P07", "title": "2 × 2 Sudoku Solver using Recursive Backtracking", "category": "Recursion", "file": "sudoku_2x2_backtracking.cpp", "tags": "2x2 sudoku recursion backtracking solve empty cell", "code": "#include <iostream>\nusing namespace std;\n\nclass Sudoku\n{\n    int a[2][2];\n\npublic:\n    void input();\n    bool validInitial();\n    bool safe(int row, int col, int value);\n    bool solve();\n    void display();\n    void run();\n};\n\nvoid Sudoku::input()\n{\n    cout << \"Enter 2x2 grid (use 0 for an empty cell):\\n\";\n\n    for (int i = 0; i < 2; i++)\n        for (int j = 0; j < 2; j++)\n            cin >> a[i][j];\n}\n\nbool Sudoku::validInitial()\n{\n    // Check value range and reject duplicate non-zero values in a row or column.\n    for (int i = 0; i < 2; i++)\n        for (int j = 0; j < 2; j++)\n        {\n            if (a[i][j] < 0 || a[i][j] > 2)\n                return false;\n\n            if (a[i][j] != 0)\n            {\n                for (int k = 0; k < 2; k++)\n                    if (k != j && a[i][k] == a[i][j])\n                        return false;\n\n                for (int k = 0; k < 2; k++)\n                    if (k != i && a[k][j] == a[i][j])\n                        return false;\n            }\n        }\n\n    return true;\n}\n\nbool Sudoku::safe(int row, int col, int value)\n{\n    for (int j = 0; j < 2; j++)\n        if (a[row][j] == value)\n            return false;\n\n    for (int i = 0; i < 2; i++)\n        if (a[i][col] == value)\n            return false;\n\n    return true;\n}\n\nbool Sudoku::solve()\n{\n    // Find the first empty cell.\n    for (int i = 0; i < 2; i++)\n        for (int j = 0; j < 2; j++)\n            if (a[i][j] == 0)\n            {\n                // Try each allowed value.\n                for (int value = 1; value <= 2; value++)\n                    if (safe(i, j, value))\n                    {\n                        a[i][j] = value;\n\n                        if (solve())\n                            return true;\n\n                        // Backtrack: undo the choice and try another value.\n                        a[i][j] = 0;\n                    }\n\n                return false;\n            }\n\n    return true; // No empty cells remain.\n}\n\nvoid Sudoku::display()\n{\n    for (int i = 0; i < 2; i++)\n    {\n        for (int j = 0; j < 2; j++)\n            cout << a[i][j] << \" \";\n        cout << endl;\n    }\n}\n\nvoid Sudoku::run()\n{\n    input();\n\n    if (!validInitial())\n        cout << \"Invalid initial grid\\\\n\";\n    else if (solve())\n        display();\n    else\n        cout << \"No solution exists\\\\n\";\n}\n\nint main()\n{\n    Sudoku s;\n    int ch;\n\n    do\n    {\n        cout << \"\\n1.Solve Sudoku  2.Exit\\n\";\n        cout << \"Enter choice: \";\n        cin >> ch;\n\n        switch (ch)\n        {\n        case 1:\n            s.input();\n\n            if (!s.validInitial())\n                cout << \"Invalid initial grid\\n\";\n            else if (s.solve())\n                s.display();\n            else\n                cout << \"No solution exists\\n\";\n            break;\n\n        case 2: break;\n        default: cout << \"Invalid choice\\n\";\n        }\n    } while (ch != 2);\n\n    return 0;\n}"}, {"id": "P08", "title": "Round Robin CPU Scheduling using Circular Queue", "category": "Scheduling", "file": "round_robin_circular_queue.cpp", "tags": "round robin CPU scheduling circular queue arrival burst completion turnaround waiting time quantum", "code": "#include <iostream>\nusing namespace std;\n\nclass RoundRobin\n{\n    int at[5], bt[5], rem[5], ct[5];\n\n    // Circular queue stores process indexes.\n    int q[100], front, rear, count;\n\n    int ganttProcess[100], ganttStart[100], ganttEnd[100];\n    int slices;\n\n    void enqueue(int process);\n    int dequeue();\n    bool empty();\n    void addArrived(int time, bool added[]);\n\npublic:\n    RoundRobin();\n    void run();\n};\n\nRoundRobin::RoundRobin()\n{\n    front = 0;\n    rear = -1;\n    count = 0;\n    slices = 0;\n}\n\nvoid RoundRobin::enqueue(int process)\n{\n    if (count == 100)\n        return;\n\n    rear = (rear + 1) % 100;\n    q[rear] = process;\n    count++;\n}\n\nint RoundRobin::dequeue()\n{\n    if (count == 0)\n        return -1;\n\n    int process = q[front];\n    front = (front + 1) % 100;\n    count--;\n\n    return process;\n}\n\nbool RoundRobin::empty()\n{\n    return count == 0;\n}\n\nvoid RoundRobin::addArrived(int time, bool added[])\n{\n    // Add newly arrived processes in process-number order.\n    for (int i = 0; i < 5; i++)\n        if (!added[i] && at[i] <= time)\n        {\n            enqueue(i);\n            added[i] = true;\n        }\n}\n\nvoid RoundRobin::run()\n{\n    int arrival[5] = {0, 1, 2, 3, 4};\n    int burst[5] = {5, 3, 1, 2, 3};\n    int quantum;\n\n    cout << \"Enter time quantum: \";\n    cin >> quantum;\n\n    if (quantum <= 0)\n    {\n        cout << \"Time quantum must be positive\\n\";\n        return;\n    }\n\n    for (int i = 0; i < 5; i++)\n    {\n        at[i] = arrival[i];\n        bt[i] = burst[i];\n        rem[i] = burst[i];\n        ct[i] = 0;\n    }\n\n    front = 0;\n    rear = -1;\n    count = 0;\n    slices = 0;\n\n    bool added[5] = {false};\n    int time = 0, completed = 0;\n\n    addArrived(time, added);\n\n    while (completed < 5)\n    {\n        if (empty())\n        {\n            time++;                 // CPU remains idle until a process arrives.\n            addArrived(time, added);\n            continue;\n        }\n\n        int p = dequeue();\n        int runTime = rem[p];\n\n        if (runTime > quantum)\n            runTime = quantum;\n\n        ganttProcess[slices] = p;\n        ganttStart[slices] = time;\n\n        time += runTime;\n        rem[p] -= runTime;\n\n        ganttEnd[slices] = time;\n        slices++;\n\n        // Add processes that arrived during this time slice before re-queuing p.\n        addArrived(time, added);\n\n        if (rem[p] == 0)\n        {\n            ct[p] = time;\n            completed++;\n        }\n        else\n            enqueue(p);\n    }\n\n    cout << \"\\nGantt sequence:\\n\";\n    for (int i = 0; i < slices; i++)\n        cout << \"P\" << ganttProcess[i] + 1\n             << \" [\" << ganttStart[i] << \"-\" << ganttEnd[i] << \"]  \";\n    cout << endl;\n\n    float totalTAT = 0, totalWT = 0;\n\n    cout << \"\\nProcess\\tAT\\tBT\\tCT\\tTAT\\tWT\\n\";\n\n    for (int i = 0; i < 5; i++)\n    {\n        int tat = ct[i] - at[i];\n        int wt = tat - bt[i];\n\n        totalTAT += tat;\n        totalWT += wt;\n\n        cout << \"P\" << i + 1 << \"\\t\"\n             << at[i] << \"\\t\" << bt[i] << \"\\t\"\n             << ct[i] << \"\\t\" << tat << \"\\t\" << wt << endl;\n    }\n\n    cout << \"Average TAT = \" << totalTAT / 5 << endl;\n    cout << \"Average WT  = \" << totalWT / 5 << endl;\n}\n\nint main()\n{\n    RoundRobin r;\n    int ch;\n\n    do\n    {\n        cout << \"\\n1.Run Round Robin  2.Exit\\n\";\n        cout << \"Enter choice: \";\n        cin >> ch;\n\n        switch (ch)\n        {\n        case 1: r.run(); break;\n        case 2: break;\n        default: cout << \"Invalid choice\\n\";\n        }\n    } while (ch != 2);\n\n    return 0;\n}"}, {"id": "P09", "title": "Input Restricted and Output Restricted Deque", "category": "Queues", "file": "deque_restricted.cpp", "tags": "deque double ended queue circular array input restricted output restricted insertion deletion front rear", "code": "#include <iostream>\nusing namespace std;\n\nclass Deque\n{\n    int a[10], front, rear, mode;\n\n    bool isFull();\n    bool isEmpty();\n\npublic:\n    Deque();\n    void setMode();\n    void insertFront();\n    void insertRear();\n    void deleteFront();\n    void deleteRear();\n    void display();\n};\n\nDeque::Deque()\n{\n    front = rear = -1;\n    mode = 0;\n}\n\nbool Deque::isFull()\n{\n    return (rear + 1) % 10 == front;\n}\n\nbool Deque::isEmpty()\n{\n    return front == -1;\n}\n\nvoid Deque::setMode()\n{\n    cout << \"1.Input Restricted  2.Output Restricted: \";\n    cin >> mode;\n\n    if (mode != 1 && mode != 2)\n    {\n        mode = 0;\n        cout << \"Invalid mode\\n\";\n    }\n}\n\nvoid Deque::insertFront()\n{\n    if (mode == 0)\n    {\n        cout << \"Select deque mode first\\n\";\n        return;\n    }\n\n    if (mode == 1)\n    {\n        cout << \"Input restricted deque: insertion is allowed only at rear\\n\";\n        return;\n    }\n\n    if (isFull())\n    {\n        cout << \"Deque is full\\n\";\n        return;\n    }\n\n    int x;\n    cout << \"Enter value: \";\n    cin >> x;\n\n    if (isEmpty())\n        front = rear = 0;\n    else\n        front = (front + 9) % 10;\n\n    a[front] = x;\n}\n\nvoid Deque::insertRear()\n{\n    if (mode == 0)\n    {\n        cout << \"Select deque mode first\\n\";\n        return;\n    }\n\n    if (isFull())\n    {\n        cout << \"Deque is full\\n\";\n        return;\n    }\n\n    int x;\n    cout << \"Enter value: \";\n    cin >> x;\n\n    if (isEmpty())\n        front = rear = 0;\n    else\n        rear = (rear + 1) % 10;\n\n    a[rear] = x;\n}\n\nvoid Deque::deleteFront()\n{\n    if (mode == 0)\n    {\n        cout << \"Select deque mode first\\n\";\n        return;\n    }\n\n    if (isEmpty())\n    {\n        cout << \"Deque is empty\\n\";\n        return;\n    }\n\n    cout << \"Deleted: \" << a[front] << endl;\n\n    if (front == rear)\n        front = rear = -1;\n    else\n        front = (front + 1) % 10;\n}\n\nvoid Deque::deleteRear()\n{\n    if (mode == 0)\n    {\n        cout << \"Select deque mode first\\n\";\n        return;\n    }\n\n    if (mode == 2)\n    {\n        cout << \"Output restricted deque: deletion is allowed only at front\\n\";\n        return;\n    }\n\n    if (isEmpty())\n    {\n        cout << \"Deque is empty\\n\";\n        return;\n    }\n\n    cout << \"Deleted: \" << a[rear] << endl;\n\n    if (front == rear)\n        front = rear = -1;\n    else\n        rear = (rear + 9) % 10;\n}\n\nvoid Deque::display()\n{\n    if (isEmpty())\n    {\n        cout << \"Deque is empty\\n\";\n        return;\n    }\n\n    int i = front;\n\n    while (true)\n    {\n        cout << a[i] << \" \";\n\n        if (i == rear)\n            break;\n\n        i = (i + 1) % 10;\n    }\n\n    cout << endl;\n}\n\nint main()\n{\n    Deque d;\n    int ch;\n\n    do\n    {\n        cout << \"\\n1.Set Mode  2.Insert Front  3.Insert Rear\";\n        cout << \"\\n4.Delete Front  5.Delete Rear  6.Display  7.Exit\\n\";\n        cout << \"Enter choice: \";\n        cin >> ch;\n\n        switch (ch)\n        {\n        case 1: d.setMode(); break;\n        case 2: d.insertFront(); break;\n        case 3: d.insertRear(); break;\n        case 4: d.deleteFront(); break;\n        case 5: d.deleteRear(); break;\n        case 6: d.display(); break;\n        case 7: break;\n        default: cout << \"Invalid choice\\n\";\n        }\n    } while (ch != 7);\n\n    return 0;\n}"}, {"id": "P10", "title": "Student Database – Bubble, Insertion, Quick, Linear, Binary and Fibonacci Search", "category": "Sorting & Searching", "file": "student_database_sort_search.cpp", "tags": "15 students roll number bubble sort name insertion sort top ten quick sort SGPA linear search binary search fibonacci search department", "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\nclass StudentDB\n{\n    struct Student\n    {\n        int roll;\n        string name;\n        float sgpa;\n        string dept;\n    };\n\n    Student s[20];\n    int n;\n\n    void swapStudent(int i, int j);\n    void sortDepartment();\n\npublic:\n    StudentDB();\n    void input();\n    void display();\n    void bubbleRoll();\n    void insertionName();\n    int partition(int low, int high);\n    void quickSort(int low, int high);\n    void topTen();\n    void searchSGPA();\n    void binarySearchName();\n    void fibonacciSearchComputer();\n};\n\nStudentDB::StudentDB()\n{\n    n = 0;\n}\n\nvoid StudentDB::swapStudent(int i, int j)\n{\n    Student temp = s[i];\n    s[i] = s[j];\n    s[j] = temp;\n}\n\nvoid StudentDB::input()\n{\n    cout << \"Enter number of students (15 to 20): \";\n    cin >> n;\n\n    if (n < 15 || n > 20)\n    {\n        cout << \"Enter a value between 15 and 20\\n\";\n        n = 0;\n        return;\n    }\n\n    for (int i = 0; i < n; i++)\n    {\n        cout << \"Enter roll, name, SGPA and department: \";\n        cin >> s[i].roll >> s[i].name >> s[i].sgpa >> s[i].dept;\n    }\n}\n\nvoid StudentDB::display()\n{\n    if (n == 0)\n    {\n        cout << \"Enter student records first\\n\";\n        return;\n    }\n\n    cout << \"Roll\\tName\\tSGPA\\tDepartment\\n\";\n    for (int i = 0; i < n; i++)\n        cout << s[i].roll << \"\\t\" << s[i].name << \"\\t\"\n             << s[i].sgpa << \"\\t\" << s[i].dept << endl;\n}\n\nvoid StudentDB::bubbleRoll()\n{\n    if (n == 0)\n    {\n        cout << \"Enter student records first\\n\";\n        return;\n    }\n\n    // Bubble sort by roll number in ascending order.\n    for (int i = 0; i < n - 1; i++)\n        for (int j = 0; j < n - i - 1; j++)\n            if (s[j].roll > s[j + 1].roll)\n                swapStudent(j, j + 1);\n\n    display();\n}\n\nvoid StudentDB::insertionName()\n{\n    if (n == 0)\n    {\n        cout << \"Enter student records first\\n\";\n        return;\n    }\n\n    // Insert each record into its correct alphabetical position.\n    for (int i = 1; i < n; i++)\n    {\n        Student key = s[i];\n        int j = i - 1;\n\n        while (j >= 0 && s[j].name > key.name)\n        {\n            s[j + 1] = s[j];\n            j--;\n        }\n\n        s[j + 1] = key;\n    }\n\n    display();\n}\n\nint StudentDB::partition(int low, int high)\n{\n    float pivot = s[high].sgpa;\n    int i = low - 1;\n\n    // Larger SGPA values are moved before the pivot.\n    for (int j = low; j < high; j++)\n        if (s[j].sgpa > pivot)\n        {\n            i++;\n            swapStudent(i, j);\n        }\n\n    swapStudent(i + 1, high);\n    return i + 1;\n}\n\nvoid StudentDB::quickSort(int low, int high)\n{\n    if (low < high)\n    {\n        int p = partition(low, high);\n        quickSort(low, p - 1);\n        quickSort(p + 1, high);\n    }\n}\n\nvoid StudentDB::topTen()\n{\n    if (n == 0)\n    {\n        cout << \"Enter student records first\\n\";\n        return;\n    }\n\n    quickSort(0, n - 1);\n\n    cout << \"Top students in descending SGPA order:\\n\";\n    for (int i = 0; i < 10 && i < n; i++)\n        cout << s[i].roll << \" \" << s[i].name\n             << \" \" << s[i].sgpa << \" \" << s[i].dept << endl;\n}\n\nvoid StudentDB::searchSGPA()\n{\n    if (n == 0)\n    {\n        cout << \"Enter student records first\\n\";\n        return;\n    }\n\n    float key;\n    bool found = false;\n\n    cout << \"Enter SGPA to search: \";\n    cin >> key;\n\n    // Linear search prints every matching record.\n    for (int i = 0; i < n; i++)\n        if (s[i].sgpa == key)\n        {\n            cout << s[i].roll << \" \" << s[i].name\n                 << \" \" << s[i].sgpa << \" \" << s[i].dept << endl;\n            found = true;\n        }\n\n    if (!found)\n        cout << \"No student found with this SGPA\\n\";\n}\n\nvoid StudentDB::binarySearchName()\n{\n    if (n == 0)\n    {\n        cout << \"Enter student records first\\n\";\n        return;\n    }\n\n    insertionName(); // Binary search requires names in ascending order.\n\n    string key;\n    cout << \"Enter name to search: \";\n    cin >> key;\n\n    int low = 0, high = n - 1, found = -1;\n\n    // Iterative (non-recursive) binary search.\n    while (low <= high)\n    {\n        int mid = (low + high) / 2;\n\n        if (s[mid].name == key)\n        {\n            found = mid;\n            break;\n        }\n        else if (s[mid].name < key)\n            low = mid + 1;\n        else\n            high = mid - 1;\n    }\n\n    if (found == -1)\n    {\n        cout << \"Student not found\\n\";\n        return;\n    }\n\n    // Print all records with the same name.\n    int i = found;\n    while (i > 0 && s[i - 1].name == key)\n        i--;\n\n    while (i < n && s[i].name == key)\n    {\n        cout << s[i].roll << \" \" << s[i].name\n             << \" \" << s[i].sgpa << \" \" << s[i].dept << endl;\n        i++;\n    }\n}\n\nvoid StudentDB::sortDepartment()\n{\n    // Fibonacci search requires department names in sorted order.\n    for (int i = 0; i < n - 1; i++)\n        for (int j = 0; j < n - i - 1; j++)\n            if (s[j].dept > s[j + 1].dept)\n                swapStudent(j, j + 1);\n}\n\nvoid StudentDB::fibonacciSearchComputer()\n{\n    if (n == 0)\n    {\n        cout << \"Enter student records first\\n\";\n        return;\n    }\n\n    sortDepartment();\n\n    string key = \"Computer\";\n    int fib2 = 0, fib1 = 1, fib = fib2 + fib1;\n\n    while (fib < n)\n    {\n        fib2 = fib1;\n        fib1 = fib;\n        fib = fib2 + fib1;\n    }\n\n    int offset = -1;\n    int found = -1;\n\n    // Fibonacci search for the Computer department.\n    while (fib > 1)\n    {\n        int i = offset + fib2;\n        if (i >= n)\n            i = n - 1;\n\n        if (s[i].dept < key)\n        {\n            fib = fib1;\n            fib1 = fib2;\n            fib2 = fib - fib1;\n            offset = i;\n        }\n        else if (s[i].dept > key)\n        {\n            fib = fib2;\n            fib1 = fib1 - fib2;\n            fib2 = fib - fib1;\n        }\n        else\n        {\n            found = i;\n            break;\n        }\n    }\n\n    if (found == -1 && fib1 != 0 &&\n        offset + 1 < n && s[offset + 1].dept == key)\n        found = offset + 1;\n\n    if (found == -1)\n    {\n        cout << \"No student belongs to Computer department\\n\";\n        return;\n    }\n\n    cout << \"Students in Computer department:\\n\";\n\n    // Display all records matching the searched department.\n    for (int i = 0; i < n; i++)\n        if (s[i].dept == key)\n            cout << s[i].roll << \" \" << s[i].name\n                 << \" \" << s[i].sgpa << \" \" << s[i].dept << endl;\n}\n\nint main()\n{\n    StudentDB d;\n    int ch;\n\n    do\n    {\n        cout << \"\\n1.Input Records  2.Roll Bubble Sort  3.Name Insertion Sort\";\n        cout << \"\\n4.Top 10 Quick Sort  5.Search SGPA  6.Binary Search Name\";\n        cout << \"\\n7.Fibonacci Search Computer Department  8.Display  9.Exit\\n\";\n        cout << \"Enter choice: \";\n        cin >> ch;\n\n        switch (ch)\n        {\n        case 1: d.input(); break;\n        case 2: d.bubbleRoll(); break;\n        case 3: d.insertionName(); break;\n        case 4: d.topTen(); break;\n        case 5: d.searchSGPA(); break;\n        case 6: d.binarySearchName(); break;\n        case 7: d.fibonacciSearchComputer(); break;\n        case 8: d.display(); break;\n        case 9: break;\n        default: cout << \"Invalid choice\\n\";\n        }\n    } while (ch != 9);\n\n    return 0;\n}"}, {"id": "P11", "title": "Hash Table – Linear Probing without Replacement", "category": "Hashing", "file": "linear_probing_hash.cpp", "tags": "hash table linear probing without replacement key mod 6 cold drink flavours collision", "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\nclass LinearHash\n{\n    int key[6];\n    string flavour[6];\n    bool used[6];\n\npublic:\n    LinearHash();\n    void insert();\n    void display();\n};\n\nLinearHash::LinearHash()\n{\n    for (int i = 0; i < 6; i++)\n    {\n        key[i] = -1;\n        used[i] = false;\n    }\n}\n\nvoid LinearHash::insert()\n{\n    int k;\n    string name;\n\n    cout << \"Enter key and cold drink flavour: \";\n    cin >> k >> name;\n\n    if (k < 0)\n    {\n        cout << \"Key must be non-negative\\n\";\n        return;\n    }\n\n    int index = k % 6;\n\n    // Linear probing: move to the next slot after a collision.\n    for (int i = 0; i < 6; i++)\n    {\n        int pos = (index + i) % 6;\n\n        if (!used[pos])\n        {\n            key[pos] = k;\n            flavour[pos] = name;\n            used[pos] = true;\n            cout << \"Inserted at index \" << pos << endl;\n            return;\n        }\n    }\n\n    cout << \"Hash table is full\\n\";\n}\n\nvoid LinearHash::display()\n{\n    cout << \"Index\\tKey\\tFlavour\\n\";\n\n    for (int i = 0; i < 6; i++)\n    {\n        cout << i << \"\\t\";\n\n        if (used[i])\n            cout << key[i] << \"\\t\" << flavour[i];\n        else\n            cout << \"Empty\";\n\n        cout << endl;\n    }\n}\n\nint main()\n{\n    LinearHash h;\n    int ch;\n\n    do\n    {\n        cout << \"\\n1.Insert  2.Display  3.Exit\\n\";\n        cout << \"Enter choice: \";\n        cin >> ch;\n\n        switch (ch)\n        {\n        case 1: h.insert(); break;\n        case 2: h.display(); break;\n        case 3: break;\n        default: cout << \"Invalid choice\\n\";\n        }\n    } while (ch != 3);\n\n    return 0;\n}"}, {"id": "P12", "title": "Hash Table – Separate Chaining without Replacement", "category": "Hashing", "file": "separate_chaining_hash.cpp", "tags": "hash table separate chaining linked list without replacement marks data 20 students", "code": "#include <iostream>\nusing namespace std;\n\nclass ChainHash\n{\n    struct Node\n    {\n        int marks;\n        Node *next;\n    };\n\n    Node *table[20];\n    bool loaded;\n\npublic:\n    ChainHash();\n    ~ChainHash();\n    void insert(int key);\n    void loadData();\n    void display();\n};\n\nChainHash::ChainHash()\n{\n    loaded = false;\n\n    for (int i = 0; i < 20; i++)\n        table[i] = NULL;\n}\n\nChainHash::~ChainHash()\n{\n    // Free every chain before the object is destroyed.\n    for (int i = 0; i < 20; i++)\n    {\n        while (table[i] != NULL)\n        {\n            Node *t = table[i];\n            table[i] = table[i]->next;\n            delete t;\n        }\n    }\n}\n\nvoid ChainHash::insert(int key)\n{\n    int index = key % 20;\n\n    Node *p = new Node;\n    p->marks = key;\n    p->next = NULL;\n\n    if (table[index] == NULL)\n        table[index] = p;\n    else\n    {\n        // Attach the new node at the end of the existing chain.\n        Node *t = table[index];\n\n        while (t->next != NULL)\n            t = t->next;\n\n        t->next = p;\n    }\n}\n\nvoid ChainHash::loadData()\n{\n    if (loaded)\n    {\n        cout << \"Given data is already inserted\\n\";\n        return;\n    }\n\n    int data[20] = {\n        33, 56, 78, 12, 10, 67, 89, 99, 100, 23,\n        45, 71, 39, 62, 59, 90, 91, 20, 75, 66\n    };\n\n    for (int i = 0; i < 20; i++)\n        insert(data[i]);\n\n    loaded = true;\n    cout << \"All 20 marks inserted\\n\";\n}\n\nvoid ChainHash::display()\n{\n    for (int i = 0; i < 20; i++)\n    {\n        cout << i << \" : \";\n\n        Node *t = table[i];\n\n        while (t != NULL)\n        {\n            cout << t->marks << \" -> \";\n            t = t->next;\n        }\n\n        cout << \"NULL\\n\";\n    }\n}\n\nint main()\n{\n    ChainHash h;\n    int ch;\n\n    do\n    {\n        cout << \"\\n1.Insert Given Marks  2.Display Hash Table  3.Exit\\n\";\n        cout << \"Enter choice: \";\n        cin >> ch;\n\n        switch (ch)\n        {\n        case 1: h.loadData(); break;\n        case 2: h.display(); break;\n        case 3: break;\n        default: cout << \"Invalid choice\\n\";\n        }\n    } while (ch != 3);\n\n    return 0;\n}"}, {"id": "P13", "title": "Hash Table – Quadratic Probing without Replacement", "category": "Hashing", "file": "quadratic_probing_hash.cpp", "tags": "hash table quadratic probing without replacement mango categories key mod 11", "code": "#include <iostream>\nusing namespace std;\n\nclass QuadraticHash\n{\n    int table[11];\n    bool loaded;\n\npublic:\n    QuadraticHash();\n    void insert(int key);\n    void loadData();\n    void display();\n};\n\nQuadraticHash::QuadraticHash()\n{\n    loaded = false;\n\n    for (int i = 0; i < 11; i++)\n        table[i] = -1;\n}\n\nvoid QuadraticHash::insert(int key)\n{\n    int index = key % 11;\n\n    // Quadratic probing checks (hash + i*i) modulo table size.\n    for (int i = 0; i < 11; i++)\n    {\n        int pos = (index + i * i) % 11;\n\n        if (table[pos] == -1)\n        {\n            table[pos] = key;\n            cout << key << \" inserted at index \" << pos << endl;\n            return;\n        }\n    }\n\n    // A key may fail to insert because quadratic probing can revisit slots.\n    cout << \"Cannot insert \" << key\n         << \" using this quadratic probe sequence\\n\";\n}\n\nvoid QuadraticHash::loadData()\n{\n    if (loaded)\n    {\n        cout << \"Given data is already processed\\n\";\n        return;\n    }\n\n    int data[11] = {25, 15, 10, 5, 11, 19, 16, 36, 42, 28, 32};\n\n    for (int i = 0; i < 11; i++)\n        insert(data[i]);\n\n    loaded = true;\n}\n\nvoid QuadraticHash::display()\n{\n    cout << \"Index\\tNumber of Mangoes\\n\";\n\n    for (int i = 0; i < 11; i++)\n    {\n        cout << i << \"\\t\";\n\n        if (table[i] == -1)\n            cout << \"Empty\";\n        else\n            cout << table[i];\n\n        cout << endl;\n    }\n}\n\nint main()\n{\n    QuadraticHash h;\n    int ch;\n\n    do\n    {\n        cout << \"\\n1.Insert Given Data  2.Display Hash Table  3.Exit\\n\";\n        cout << \"Enter choice: \";\n        cin >> ch;\n\n        switch (ch)\n        {\n        case 1: h.loadData(); break;\n        case 2: h.display(); break;\n        case 3: break;\n        default: cout << \"Invalid choice\\n\";\n        }\n    } while (ch != 3);\n\n    return 0;\n}"}];
+
+const searchInput = document.getElementById("searchInput");
+const questionList = document.getElementById("questionList");
+const filters = document.getElementById("filters");
+const codeDisplay = document.getElementById("codeDisplay");
+const codeArea = document.getElementById("codeArea");
+const resultCount = document.getElementById("resultCount");
+const clearSearch = document.getElementById("clearSearch");
+const toast = document.getElementById("toast");
+
+let activeCategory = "All";
+let activeId = PRACTICALS[0].id;
+let visiblePrograms = PRACTICALS.slice();
+let toastTimer = null;
+
+function showToast(message) {
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 1700);
+}
+
+function renderFilters() {
+  const categories = ["All", ...new Set(PRACTICALS.map(p => p.category))];
+  filters.innerHTML = "";
+
+  categories.forEach(category => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "filter" + (category === activeCategory ? " active" : "");
+    button.textContent = category === "All"
+      ? "All (" + PRACTICALS.length + ")"
+      : category;
+    button.addEventListener("click", () => {
+      activeCategory = category;
+      renderFilters();
+      renderList();
+    });
+    filters.appendChild(button);
+  });
+}
+
+function getFilteredPrograms() {
+  const query = searchInput.value.trim().toLowerCase();
+
+  return PRACTICALS.filter(p => {
+    const categoryMatch = activeCategory === "All" || p.category === activeCategory;
+    const searchable = (p.id + " " + p.title + " " + p.category + " " +
+      p.file + " " + p.tags + " " + p.code).toLowerCase();
+    return categoryMatch && (!query || searchable.includes(query));
+  });
+}
+
+function renderList() {
+  visiblePrograms = getFilteredPrograms();
+  resultCount.textContent = visiblePrograms.length + " / " + PRACTICALS.length;
+  questionList.innerHTML = "";
+
+  if (visiblePrograms.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "no-results";
+    empty.textContent = "No matching program";
+    questionList.appendChild(empty);
+    return;
+  }
+
+  if (!visiblePrograms.some(p => p.id === activeId))
+    activeId = visiblePrograms[0].id;
+
+  visiblePrograms.forEach(program => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "question" + (program.id === activeId ? " active" : "");
+    button.setAttribute("aria-current", program.id === activeId ? "page" : "false");
+
+    const number = document.createElement("span");
+    number.className = "q-number";
+    number.textContent = program.id;
+
+    const copy = document.createElement("span");
+    copy.className = "q-copy";
+
+    const title = document.createElement("span");
+    title.className = "q-title";
+    title.textContent = program.title;
+
+    const category = document.createElement("span");
+    category.className = "q-category";
+    category.textContent = program.category;
+
+    copy.appendChild(title);
+    copy.appendChild(category);
+    button.appendChild(number);
+    button.appendChild(copy);
+    button.addEventListener("click", () => selectProgram(program.id));
+    questionList.appendChild(button);
+  });
+
+  renderActiveProgram();
+}
+
+function renderActiveProgram() {
+  const program = PRACTICALS.find(p => p.id === activeId);
+  if (!program) return;
+
+  document.getElementById("detailId").textContent = program.id;
+  document.getElementById("detailCategory").textContent = program.category;
+  document.getElementById("detailTitle").textContent = program.title;
+  document.getElementById("detailFile").textContent = program.file;
+  codeDisplay.textContent = program.code;
+  codeArea.scrollTop = 0;
+  codeArea.scrollLeft = 0;
+
+  const index = visiblePrograms.findIndex(p => p.id === activeId);
+  document.getElementById("previousButton").disabled = index <= 0;
+  document.getElementById("nextButton").disabled =
+    index < 0 || index >= visiblePrograms.length - 1;
+}
+
+function selectProgram(id) {
+  activeId = id;
+  renderList();
+  const activeButton = questionList.querySelector(".question.active");
+  if (activeButton) activeButton.scrollIntoView({ block: "nearest" });
+}
+
+function activeProgram() {
+  return PRACTICALS.find(p => p.id === activeId);
+}
+
+async function copyCode() {
+  const program = activeProgram();
+  if (!program) return;
+
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(program.code);
+    } else {
+      const area = document.createElement("textarea");
+      area.value = program.code;
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      const copied = document.execCommand("copy");
+      document.body.removeChild(area);
+      if (!copied) throw new Error("Copy command unavailable");
+    }
+    showToast("Code copied");
+  } catch (error) {
+    showToast("Copy unavailable in this browser");
+  }
+}
+
+function downloadCode() {
+  const program = activeProgram();
+  if (!program) return;
+
+  const blob = new Blob([program.code], { type: "text/x-c++src;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = program.file;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+  showToast("Download started");
+}
+
+function moveSelection(direction) {
+  const index = visiblePrograms.findIndex(p => p.id === activeId);
+  const next = index + direction;
+  if (next >= 0 && next < visiblePrograms.length)
+    selectProgram(visiblePrograms[next].id);
+}
+
+searchInput.addEventListener("input", () => {
+  clearSearch.classList.toggle("visible", searchInput.value.length > 0);
+  renderList();
+});
+
+clearSearch.addEventListener("click", () => {
+  searchInput.value = "";
+  clearSearch.classList.remove("visible");
+  renderList();
+  searchInput.focus();
+});
+
+document.getElementById("copyButton").addEventListener("click", copyCode);
+document.getElementById("downloadButton").addEventListener("click", downloadCode);
+document.getElementById("previousButton").addEventListener("click", () => moveSelection(-1));
+document.getElementById("nextButton").addEventListener("click", () => moveSelection(1));
+
+document.addEventListener("keydown", event => {
+  if (event.key === "/" && document.activeElement !== searchInput) {
+    event.preventDefault();
+    searchInput.focus();
+  } else if (event.key === "ArrowDown" && document.activeElement !== searchInput) {
+    event.preventDefault();
+    moveSelection(1);
+  } else if (event.key === "ArrowUp" && document.activeElement !== searchInput) {
+    event.preventDefault();
+    moveSelection(-1);
+  }
+});
+
+renderFilters();
+renderList();
+</script>
+</body>
+</html>
